@@ -137,14 +137,7 @@ foreach ($file in $files) {
 }
 
 $treeBody = @{
-    tree = @(
-        @{
-            path = ".bootstrap"
-            mode = "100644"
-            type = "blob"
-            sha = $null
-        }
-    ) + $tree
+    tree = $tree
 }
 if ($baseTreeSha) {
     $treeBody.base_tree = $baseTreeSha
