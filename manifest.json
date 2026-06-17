@@ -1,21 +1,18 @@
-[
-  {
-    "guid": "f716b3d7-3a13-44d9-81af-93c1b41dc4f7",
-    "name": "Face Recognition",
-    "description": "Recognize actors in a paused Jellyfin video frame using a DeepFace API server.",
-    "overview": "Recognize actors from the paused player frame",
-    "owner": "custom",
-    "category": "Metadata",
-    "versions": [
-      {
-        "version": "1.0.0.0",
-        "changelog": "Initial release with pause-triggered actor recognition, DeepFace integration, FFmpeg frame extraction, player overlay, and debug diagnostics.",
-        "targetAbi": "10.10.0.0",
-        "sourceUrl": "",
-        "checksum": "",
-        "timestamp": "2026-06-18T00:00:00Z"
-      }
-    ]
-  }
-]
-
+{
+  "guid": "f716b3d7-3a13-44d9-81af-93c1b41dc4f7",
+  "name": "Face Recognition",
+  "description": "Recognize actors in a paused Jellyfin video frame using a DeepFace API server.",
+  "overview": "Recognize actors from the paused player frame",
+  "owner": "custom",
+  "category": "Metadata",
+  "versions": [
+    {
+      "version": "1.0.0.0",
+      "changelog": "Initial release with pause-triggered actor recognition, DeepFace integration, FFmpeg frame extraction, player overlay, and debug diagnostics.",
+      "targetAbi": "10.10.0.0",
+      "sourceUrl": "https://github.com/vladimir214sd/JellyfinFaceRecognition/releases/download/v1.0.0.0/jellyfin-face-recognition_1.0.0.0.zip",
+      "checksum": "4cedd144aacb2eff1d0f43b550caf53b",
+      "timestamp": "2026-06-17T20:03:48Z"
+    }
+  ]
+}
