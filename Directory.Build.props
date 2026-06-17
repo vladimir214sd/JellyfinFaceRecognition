@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <JellyfinVersion>10.10.7</JellyfinVersion>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>
+

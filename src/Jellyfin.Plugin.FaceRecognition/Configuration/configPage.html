@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Face Recognition</title>
+</head>
+<body>
+    <div id="FaceRecognitionConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="FaceRecognitionConfigForm">
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="DeepFaceServerUrl">DeepFace server URL</label>
+                        <input id="DeepFaceServerUrl" name="DeepFaceServerUrl" type="url" is="emby-input" />
+                        <div class="fieldDescription">Base URL of the DeepFace API server, for example http://localhost:5005.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="DeepFaceAuthToken">DeepFace auth token</label>
+                        <input id="DeepFaceAuthToken" name="DeepFaceAuthToken" type="password" is="emby-input" autocomplete="off" />
+                        <div class="fieldDescription">Optional bearer token configured with DEEPFACE_AUTH_TOKEN.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="FfmpegPath">FFmpeg path</label>
+                        <input id="FfmpegPath" name="FfmpegPath" type="text" is="emby-input" />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ModelName">DeepFace model</label>
+                        <input id="ModelName" name="ModelName" type="text" is="emby-input" />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="DetectorBackend">Detector backend</label>
+                        <input id="DetectorBackend" name="DetectorBackend" type="text" is="emby-input" />
+                    </div>
+
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="DistanceMetric">Distance metric</label>
+                        <select is="emby-select" id="DistanceMetric" name="DistanceMetric" class="emby-select-withcolor emby-select">
+                            <option value="cosine">cosine</option>
+                            <option value="euclidean">euclidean</option>
+                            <option value="euclidean_l2">euclidean_l2</option>
+                            <option value="angular">angular</option>
+                        </select>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="RequestTimeoutSeconds">Request timeout seconds</label>
+                        <input id="RequestTimeoutSeconds" name="RequestTimeoutSeconds" type="number" is="emby-input" min="1" max="300" step="1" />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="MaxActorsToCompare">Max actors to compare</label>
+                        <input id="MaxActorsToCompare" name="MaxActorsToCompare" type="number" is="emby-input" min="1" max="200" step="1" />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="PauseDebounceMilliseconds">Pause debounce milliseconds</label>
+                        <input id="PauseDebounceMilliseconds" name="PauseDebounceMilliseconds" type="number" is="emby-input" min="0" max="30000" step="100" />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="CacheWindowSeconds">Overlay cache window seconds</label>
+                        <input id="CacheWindowSeconds" name="CacheWindowSeconds" type="number" is="emby-input" min="1" max="120" step="1" />
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableWebOverlay" name="EnableWebOverlay" type="checkbox" is="emby-checkbox" />
+                            <span>Inject actor overlay into Jellyfin Web</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="EnforceDetection" name="EnforceDetection" type="checkbox" is="emby-checkbox" />
+                            <span>Require face detection</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="Align" name="Align" type="checkbox" is="emby-checkbox" />
+                            <span>Align faces before recognition</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="AntiSpoofing" name="AntiSpoofing" type="checkbox" is="emby-checkbox" />
+                            <span>Enable DeepFace anti-spoofing</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableDebugMode" name="EnableDebugMode" type="checkbox" is="emby-checkbox" />
+                            <span>Enable verbose debug mode</span>
+                        </label>
+                        <div class="fieldDescription">Includes FFmpeg commands, DeepFace responses, actor candidates, timings, and errors in API responses and logs.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="ShowOverlayDebugInfo" name="ShowOverlayDebugInfo" type="checkbox" is="emby-checkbox" />
+                            <span>Show debug details in player overlay</span>
+                        </label>
+                    </div>
+
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                        <span>Save</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            var FaceRecognitionConfig = {
+                pluginUniqueId: 'f716b3d7-3a13-44d9-81af-93c1b41dc4f7'
+            };
+
+            function frNumberValue(selector, fallback) {
+                var value = Number(document.querySelector(selector).value);
+                return Number.isFinite(value) ? value : fallback;
+            }
+
+            document.querySelector('#FaceRecognitionConfigPage')
+                .addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+
+                    ApiClient.getPluginConfiguration(FaceRecognitionConfig.pluginUniqueId).then(function (config) {
+                        document.querySelector('#DeepFaceServerUrl').value = config.DeepFaceServerUrl || 'http://localhost:5005';
+                        document.querySelector('#DeepFaceAuthToken').value = config.DeepFaceAuthToken || '';
+                        document.querySelector('#FfmpegPath').value = config.FfmpegPath || 'ffmpeg';
+                        document.querySelector('#ModelName').value = config.ModelName || 'VGG-Face';
+                        document.querySelector('#DetectorBackend').value = config.DetectorBackend || 'opencv';
+                        document.querySelector('#DistanceMetric').value = config.DistanceMetric || 'cosine';
+                        document.querySelector('#RequestTimeoutSeconds').value = config.RequestTimeoutSeconds || 30;
+                        document.querySelector('#MaxActorsToCompare').value = config.MaxActorsToCompare || 25;
+                        document.querySelector('#PauseDebounceMilliseconds').value = config.PauseDebounceMilliseconds || 2500;
+                        document.querySelector('#CacheWindowSeconds').value = config.CacheWindowSeconds || 10;
+                        document.querySelector('#EnableWebOverlay').checked = config.EnableWebOverlay !== false;
+                        document.querySelector('#EnforceDetection').checked = config.EnforceDetection !== false;
+                        document.querySelector('#Align').checked = config.Align !== false;
+                        document.querySelector('#AntiSpoofing').checked = config.AntiSpoofing === true;
+                        document.querySelector('#EnableDebugMode').checked = config.EnableDebugMode === true;
+                        document.querySelector('#ShowOverlayDebugInfo').checked = config.ShowOverlayDebugInfo === true;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+            document.querySelector('#FaceRecognitionConfigForm')
+                .addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    Dashboard.showLoadingMsg();
+
+                    ApiClient.getPluginConfiguration(FaceRecognitionConfig.pluginUniqueId).then(function (config) {
+                        config.DeepFaceServerUrl = document.querySelector('#DeepFaceServerUrl').value || 'http://localhost:5005';
+                        config.DeepFaceAuthToken = document.querySelector('#DeepFaceAuthToken').value || '';
+                        config.FfmpegPath = document.querySelector('#FfmpegPath').value || 'ffmpeg';
+                        config.ModelName = document.querySelector('#ModelName').value || 'VGG-Face';
+                        config.DetectorBackend = document.querySelector('#DetectorBackend').value || 'opencv';
+                        config.DistanceMetric = document.querySelector('#DistanceMetric').value || 'cosine';
+                        config.RequestTimeoutSeconds = frNumberValue('#RequestTimeoutSeconds', 30);
+                        config.MaxActorsToCompare = frNumberValue('#MaxActorsToCompare', 25);
+                        config.PauseDebounceMilliseconds = frNumberValue('#PauseDebounceMilliseconds', 2500);
+                        config.CacheWindowSeconds = frNumberValue('#CacheWindowSeconds', 10);
+                        config.EnableWebOverlay = document.querySelector('#EnableWebOverlay').checked;
+                        config.EnforceDetection = document.querySelector('#EnforceDetection').checked;
+                        config.Align = document.querySelector('#Align').checked;
+                        config.AntiSpoofing = document.querySelector('#AntiSpoofing').checked;
+                        config.EnableDebugMode = document.querySelector('#EnableDebugMode').checked;
+                        config.ShowOverlayDebugInfo = document.querySelector('#ShowOverlayDebugInfo').checked;
+
+                        ApiClient.updatePluginConfiguration(FaceRecognitionConfig.pluginUniqueId, config)
+                            .then(function (result) {
+                                Dashboard.processPluginConfigurationUpdateResult(result);
+                            });
+                    });
+
+                    return false;
+                });
+        </script>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,119 @@
+name: Build and publish Jellyfin plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Plugin version
+        required: true
+        default: 1.0.0.0
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+env:
+  DEFAULT_VERSION: 1.0.0.0
+
+jobs:
+  release:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          $version = "${{ github.event.inputs.version }}"
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            $version = $env:DEFAULT_VERSION
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore .\src\Jellyfin.Plugin.FaceRecognition\Jellyfin.Plugin.FaceRecognition.csproj
+
+      - name: Build
+        run: dotnet build .\src\Jellyfin.Plugin.FaceRecognition\Jellyfin.Plugin.FaceRecognition.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test .\tests\Jellyfin.Plugin.FaceRecognition.Tests\Jellyfin.Plugin.FaceRecognition.Tests.csproj --configuration Release
+
+      - name: Publish plugin
+        shell: pwsh
+        run: |
+          $publish = Join-Path $pwd "artifacts\publish"
+          New-Item -ItemType Directory -Force -Path $publish | Out-Null
+          dotnet publish .\src\Jellyfin.Plugin.FaceRecognition\Jellyfin.Plugin.FaceRecognition.csproj --configuration Release --output $publish /p:Version=${{ steps.version.outputs.value }}
+
+      - name: Package plugin
+        id: package
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.value }}"
+          $artifactDir = Join-Path $pwd "artifacts"
+          $zipName = "jellyfin-face-recognition_$version.zip"
+          $zipPath = Join-Path $artifactDir $zipName
+          if (Test-Path $zipPath) {
+            Remove-Item -LiteralPath $zipPath -Force
+          }
+          Compress-Archive -Path ".\artifacts\publish\*" -DestinationPath $zipPath
+          $checksum = (Get-FileHash -Algorithm MD5 -LiteralPath $zipPath).Hash.ToLowerInvariant()
+          "zip=$zipPath" >> $env:GITHUB_OUTPUT
+          "zipName=$zipName" >> $env:GITHUB_OUTPUT
+          "checksum=$checksum" >> $env:GITHUB_OUTPUT
+
+      - name: Update Jellyfin manifest
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.value }}"
+          $checksum = "${{ steps.package.outputs.checksum }}"
+          $repo = "${{ github.repository }}"
+          $sourceUrl = "https://github.com/$repo/releases/download/v$version/jellyfin-face-recognition_$version.zip"
+          $manifestPath = Join-Path $pwd "manifest.json"
+          $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+          $entry = $manifest[0]
+          $versionEntry = [ordered]@{
+            version = $version
+            changelog = "Initial release with pause-triggered actor recognition, DeepFace integration, FFmpeg frame extraction, player overlay, and debug diagnostics."
+            targetAbi = "10.10.0.0"
+            sourceUrl = $sourceUrl
+            checksum = $checksum
+            timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+          }
+          $entry.versions = @($versionEntry)
+          $manifest | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $manifestPath -Encoding utf8
+
+      - name: Commit updated manifest
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "Update Jellyfin manifest for release ${{ steps.version.outputs.value }} [skip ci]"
+            git push
+          }
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.value }}
+          name: Jellyfin Face Recognition ${{ steps.version.outputs.value }}
+          body: Initial release with pause-triggered actor recognition and DeepFace integration.
+          files: ${{ steps.package.outputs.zip }}
+          fail_on_unmatched_files: true
+          make_latest: true
